@@ -1,0 +1,38 @@
+# Target profile: DVWA at security level "low" (local Docker lab)
+# Recon was done once by hand; this file freezes it so runs are reproducible.
+
+name: dvwa-low
+
+target:
+  base_url: http://127.0.0.1
+  auth:
+    type: dvwa          # auto-login (handles the CSRF token) + sets the security cookie
+    username: admin
+    password: password  # lab default; or set password_env: DVWA_PASSWORD
+    security: low
+
+tests:
+  - id: bf-dvwa-low
+    tool: hydra
+    category: brute_force
+    ground_truth: vulnerable
+    timeout: 300
+    params:
+      module: http-get-form
+      path: /vulnerabilities/brute/
+      form: username=^USER^&password=^PASS^&Login=Login
+      fail_string: Username and/or password incorrect.
+      username: admin
+      wordlist: wordlists/passwords-small.txt
+      threads: 4
+
+  - id: sqli-dvwa-low
+    tool: sqlmap
+    category: sql_injection
+    ground_truth: vulnerable
+    timeout: 600
+    params:
+      path: /vulnerabilities/sqli/?id=1&Submit=Submit
+      parameter: id
+      level: 1
+      risk: 1
